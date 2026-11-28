@@ -30,8 +30,8 @@ A Terraform/OpenTofu module for Scaleway Container Registry namespaces, private 
 
 ```hcl
 module "container_registry" {
-  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-container-registry.git?ref=v1.0.0"
-
+  source  = "tf-scaleway-modules/container-registry/scaleway"
+  version = "~> 1.0"
   namespaces = {
     app = { description = "Application images" }
   }
@@ -44,8 +44,8 @@ Push and pull `${module.container_registry.namespace_endpoints["app"]}/<image>:<
 
 ```hcl
 module "container_registry" {
-  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-container-registry.git?ref=v1.0.0"
-
+  source  = "tf-scaleway-modules/container-registry/scaleway"
+  version = "~> 1.0"
   project_id = var.project_id
   namespaces = { app = {} }
 
@@ -69,8 +69,8 @@ The permission is **project-wide**: a key can reach every namespace of the proje
 
 ```hcl
 module "container_registry" {
-  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-container-registry.git?ref=v1.0.0"
-
+  source  = "tf-scaleway-modules/container-registry/scaleway"
+  version = "~> 1.0"
   allow_public_namespaces = true
   namespaces              = { site = { is_public = true } }
 }
