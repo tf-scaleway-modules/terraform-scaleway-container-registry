@@ -131,14 +131,14 @@ See [TESTING.md](TESTING.md): `mise run test` (unit), `mise run test-integration
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_scaleway"></a> [scaleway](#requirement\_scaleway) | ~> 2.93 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_scaleway"></a> [scaleway](#provider\_scaleway) | ~> 2.93 |
 
 ## Modules
@@ -148,7 +148,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [scaleway_iam_api_key.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_api_key) | resource |
 | [scaleway_iam_application.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_application) | resource |
 | [scaleway_iam_policy.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_policy) | resource |
@@ -157,7 +157,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_allow_public_namespaces"></a> [allow\_public\_namespaces](#input\_allow\_public\_namespaces) | Allows `namespaces[*].is_public = true`: anyone can then pull the images of that namespace without credentials. Keep `false` unless the images are meant to be published. | `bool` | `false` | no |
 | <a name="input_iam_access"></a> [iam\_access](#input\_iam\_access) | Optional identities to pull from or push to the registry, keyed by a stable reference (for example `pull`, `push`). Each entry creates an IAM application and a policy scoped to `project_id` (required) with `permission_sets` (`ContainerRegistryReadOnly` by default, to pull; `ContainerRegistryFullAccess`, to push, also lets the key overwrite and delete images, delete namespaces and make them public). The permission is project-wide: it cannot be limited to one namespace. `name` defaults to the key. With `api_key`, the key secret is written to the Secret Manager secret `secret_id`, so it stays out of the state; without `secret_id` it lands in the state and needs `allow_secret_in_state = true`.<br/>KEY ROTATION: `expires_at` and `secret_id` are ForceNew, so changing either replaces the key and writes a NEW VERSION of the same secret; the old version stays enabled until you disable it, and consumers must read `latest`.<br/>Creating IAM objects needs organization-scoped IAM rights: apply it from a separate, gated stack. `{}` creates nothing. | <pre>map(object({<br/>    name            = optional(string)<br/>    description     = optional(string, "Pulls from or pushes to the Container Registry of the project")<br/>    permission_sets = optional(list(string), ["ContainerRegistryReadOnly"])<br/>    api_key = optional(object({<br/>      description           = optional(string, "Container Registry access")<br/>      expires_at            = optional(string)<br/>      secret_id             = optional(string)<br/>      allow_secret_in_state = optional(bool, false)<br/>    }))<br/>  }))</pre> | `{}` | no |
 | <a name="input_namespaces"></a> [namespaces](#input\_namespaces) | Map of Container Registry namespaces, keyed by a stable reference used by the outputs. `name` defaults to the key. Namespaces are private unless `is_public = true`, which also needs `allow_public_namespaces = true`.<br/>DESTRUCTIVE EDITS: a change of `name` or `region` replaces the namespace and DELETES ITS IMAGES; so does renaming the map key, even when `name` is pinned (the resource address changes). To rename a key safely, add in the calling module `moved { from = module.<name>.scaleway_registry_namespace.this["old"], to = module.<name>.scaleway_registry_namespace.this["new"] }` (one argument per line in HCL). | <pre>map(object({<br/>    name        = optional(string)<br/>    description = optional(string, "")<br/>    is_public   = optional(bool, false)<br/>  }))</pre> | `{}` | no |
@@ -168,7 +168,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_iam_api_key_access_keys"></a> [iam\_api\_key\_access\_keys](#output\_iam\_api\_key\_access\_keys) | Access key of each IAM API key, keyed like `iam_access`. The secret keys are in the Secret Manager secrets `iam_access[*].api_key.secret_id`. |
 | <a name="output_iam_api_key_secret_keys"></a> [iam\_api\_key\_secret\_keys](#output\_iam\_api\_key\_secret\_keys) | Secret key of the IAM API keys created without `secret_id` (`allow_secret_in_state`); keys written to Secret Manager are absent. |
 | <a name="output_iam_application_ids"></a> [iam\_application\_ids](#output\_iam\_application\_ids) | ID of the IAM application of each `iam_access` entry. |
